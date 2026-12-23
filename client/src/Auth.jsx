@@ -43,7 +43,7 @@ export default function Auth({ onLogin, forCheckIn }) {
           <form className="form-stack" onSubmit={handleSubmit}>
             {register && <label>Имя<input name="name" autoComplete="name" minLength="2" maxLength="80" required /></label>}
             <label>Email<input name="email" type="email" autoComplete="email" placeholder="name@example.com" required /></label>
-            <label>Пароль<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength="8" placeholder="От 8 символов" required /></label>
+            <label>Пароль<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength={register ? 8 : undefined} placeholder={register ? 'От 8 символов' : undefined} required /></label>
             {error && <p className="error" role="alert">{error}</p>}
             <button className="button primary" disabled={pending}>{pending ? 'Подождите…' : register ? 'Зарегистрироваться' : 'Войти'}</button>
           </form>

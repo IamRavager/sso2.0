@@ -15,15 +15,23 @@ function account(user) {
 function credentials(body) {
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
   const password = body?.password;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
-      typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
-    throw httpError(400, 'Укажите email и пароль длиной от 8 символов (до 72 байт).');
+  if (!email || typeof password !== 'string' || !password) {
+    throw httpError(400, 'Укажите email и пароль.');
   }
   return { email, password };
 }
 
+// Требования к новому аккаунту. При входе они не нужны: неподходящий пароль просто неверный.
+function checkNewCredentials({ email, password }) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+      password.length < 8 || Buffer.byteLength(password) > 72) {
+    throw httpError(400, 'Укажите email и пароль длиной от 8 символов (до 72 байт).');
+  }
+}
+
 auth.post('/register', async (req, res) => {
   const { email, password } = credentials(req.body);
+  checkNewCredentials({ email, password });
   const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
   if (name.length < 2 || name.length > 80) throw httpError(400, 'Введите имя от 2 до 80 символов.');
   const hash = await bcrypt.hash(password, 10);
