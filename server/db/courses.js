@@ -1,14 +1,17 @@
 import { db } from './pool.js';
 
-export async function listCourses({ id, role }) {
+export async function listTeacherCourses(teacherId) {
   const { rows } = await db.query(
-    `SELECT c.id, c.title, c.group_name,
-            CASE WHEN $2 = 'teacher' THEN c.join_code END AS join_code
-     FROM courses c
-     WHERE ($2 = 'teacher' AND c.teacher_id = $1)
-        OR ($2 = 'student' AND EXISTS (
-          SELECT 1 FROM enrollments e WHERE e.course_id = c.id AND e.student_id = $1))
-     ORDER BY c.id`, [id, role],
+    'SELECT id, title, group_name, join_code FROM courses WHERE teacher_id = $1 ORDER BY id', [teacherId],
+  );
+  return rows;
+}
+
+export async function listStudentCourses(studentId) {
+  const { rows } = await db.query(
+    `SELECT c.id, c.title, c.group_name
+     FROM courses c JOIN enrollments e ON e.course_id = c.id
+     WHERE e.student_id = $1 ORDER BY c.id`, [studentId],
   );
   return rows;
 }
@@ -34,8 +37,8 @@ export async function enroll(studentId, courseId) {
   return rowCount > 0;
 }
 
-export async function isEnrolled(studentId, courseId, connection = db) {
-  const { rowCount } = await connection.query(
+export async function isEnrolled(studentId, courseId) {
+  const { rowCount } = await db.query(
     'SELECT 1 FROM enrollments WHERE course_id = $1 AND student_id = $2', [courseId, studentId],
   );
   return rowCount > 0;

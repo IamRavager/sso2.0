@@ -164,7 +164,7 @@ test('студент записывается на курс по коду оди
   assert.equal((await join('WEB2301')).status, 409);
   const { data: courses } = await api('GET', '/courses', { token });
   assert.equal(courses.length, 1);
-  assert.equal(courses[0].join_code, null);
+  assert.equal('join_code' in courses[0], false);
 });
 
 test('преподаватель ставит и снимает отметку вручную', async () => {
@@ -184,6 +184,14 @@ test('студент отмечается по QR один раз, даже ес
   const id = await createLesson();
   const { data: qr } = await api('POST', `/lessons/${id}/qr`, { token: teacher });
   const checkIn = token => api('POST', `/check-ins/${qr.qr_code}`, { token });
+
+  // Повторное открытие не меняет код, а студент не видит его в расписании.
+  const again = await api('POST', `/lessons/${id}/qr`, { token: teacher });
+  assert.equal(again.data.qr_code, qr.qr_code);
+  const { data: schedule } = await api('GET', '/lessons', { token: student });
+  assert.equal(schedule.some(lesson => lesson.id === id), true);
+  assert.equal(JSON.stringify(schedule).includes(qr.qr_code), false);
+  assert.equal((await api('POST', '/check-ins/random-text', { token: student })).status, 404);
 
   const outsider = { name: 'Не с курса', email: 'outsider@campus.test', password };
   const { token } = (await api('POST', '/auth/register', { body: outsider })).data;

@@ -1,5 +1,7 @@
 import { teachesCourse } from '../db/courses.js';
-import { createLesson, deleteLesson, findLesson, listLessons, updateLesson } from '../db/lessons.js';
+import {
+  createLesson, deleteLesson, findLesson, listStudentLessons, listTeacherLessons, updateLesson,
+} from '../db/lessons.js';
 import { httpError } from '../errors.js';
 
 export function readId(value) {
@@ -18,15 +20,29 @@ export async function ownedLesson(req) {
   return lesson;
 }
 
+function text(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+// JavaScript превращает 31 февраля в 3 марта, поэтому сравниваем результат с исходной датой.
+function isDate(value) {
+  const date = new Date(value);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function isTime(value) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
 async function lessonFields(input, teacherId) {
-  const { date, start, end } = input;
-  const topic = typeof input.topic === 'string' ? input.topic.trim() : '';
-  const room = typeof input.room === 'string' ? input.room.trim() : '';
-  const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-  const parsed = typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date) ? new Date(date) : null;
-  if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date ||
-      typeof start !== 'string' || typeof end !== 'string' || !time.test(start) ||
-      !time.test(end) || start >= end || !topic || topic.length > 120 || !room || room.length > 40) {
+  const topic = text(input.topic);
+  const room = text(input.room);
+  const date = text(input.date);
+  const start = text(input.start);
+  const end = text(input.end);
+  const textValid = topic && topic.length <= 120 && room && room.length <= 40;
+  const timeValid = isDate(date) && isTime(start) && isTime(end) && start < end;
+  if (!textValid || !timeValid) {
     throw httpError(400, 'Проверьте тему, аудиторию, дату и время начала и окончания.');
   }
   const courseId = readId(input.courseId);
@@ -35,7 +51,8 @@ async function lessonFields(input, teacherId) {
 }
 
 export async function getLessons(req, res) {
-  res.json(await listLessons(req.user));
+  const { id, role } = req.user;
+  res.json(role === 'teacher' ? await listTeacherLessons(id) : await listStudentLessons(id));
 }
 
 export async function addLesson(req, res) {
@@ -56,7 +73,7 @@ export async function editLesson(req, res) {
   if (fields.courseId !== courseId) {
     throw httpError(400, 'Дисциплину существующего занятия изменить нельзя.');
   }
-  if (!await updateLesson(lesson.id, fields)) throw httpError(404, 'Занятие не найдено.');
+  await updateLesson(lesson.id, fields);
   res.json({ id: lesson.id });
 }
 

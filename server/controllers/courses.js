@@ -1,8 +1,9 @@
-import { enroll, findCourseByCode, listCourses } from '../db/courses.js';
+import { enroll, findCourseByCode, listStudentCourses, listTeacherCourses } from '../db/courses.js';
 import { httpError } from '../errors.js';
 
 export async function getCourses(req, res) {
-  res.json(await listCourses(req.user));
+  const { id, role } = req.user;
+  res.json(role === 'teacher' ? await listTeacherCourses(id) : await listStudentCourses(id));
 }
 
 export async function joinCourse(req, res) {

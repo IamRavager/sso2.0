@@ -11,8 +11,8 @@ export async function listAttendance(lesson) {
 }
 
 // Возвращает false, если отметка уже есть.
-export async function addMark(lessonId, studentId, source, connection = db) {
-  const { rowCount } = await connection.query(
+export async function addMark(lessonId, studentId, source) {
+  const { rowCount } = await db.query(
     `INSERT INTO attendance (lesson_id, student_id, source) VALUES ($1, $2, $3)
      ON CONFLICT DO NOTHING`, [lessonId, studentId, source],
   );
