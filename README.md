@@ -14,9 +14,11 @@ React, Vite и CSS для интерфейса. Node.js и Express для REST A
 |---|---|
 | `client/src/main.jsx` | Расписание, карточки занятий и кабинеты |
 | `client/src/Auth.jsx`, `client/src/Dialogs.jsx` | Вход, формы, журнал и QR-отметка |
-| `server/index.js` | Express, подключение маршрутов, обработка ошибок и раздача сборки |
-| `server/auth.js` | Регистрация, вход и проверка роли |
-| `server/lessons.js` | Расписание, журналы и QR |
+| `server/index.js` | Запуск Express, подключение маршрутов и раздача сборки |
+| `server/routes/` | Адреса API: метод, путь, нужная роль и контроллер |
+| `server/middleware/` | Проверка токена и роли, общий обработчик ошибок |
+| `server/controllers/` | Проверка данных, правила приложения и коды ответов |
+| `server/db/` | Подключение к PostgreSQL и все SQL-запросы |
 | `db/schema.sql`, `db/seed.sql` | Таблицы, связи и демонстрационные данные |
 
 ## Настройка и запуск
