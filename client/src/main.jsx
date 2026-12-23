@@ -5,7 +5,8 @@ import {
   Clock3, GraduationCap, LogOut, MapPin, Pencil, Plus, QrCode, Users,
 } from 'lucide-react';
 import Auth, { Brand } from './Auth.jsx';
-import { AttendanceDialog, CheckIn, JoinForm, LessonForm } from './Dialogs.jsx';
+import { AttendanceDialog, CheckIn } from './Attendance.jsx';
+import { JoinForm, LessonForm } from './Dialogs.jsx';
 import QrScanner from './QrScanner.jsx';
 import { request } from './api.js';
 import { ended, formatDate, shiftDate, today, weekOf } from './dates.js';
