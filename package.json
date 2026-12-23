@@ -1,0 +1,26 @@
+{
+  "name": "campus-attendance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "api": "node --env-file=.env --watch server/index.js",
+    "build": "vite build",
+    "start": "node --env-file=.env server/index.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "jsqr": "1.4.0",
+    "lucide-react": "^0.468.0",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.5"
+  }
+}
