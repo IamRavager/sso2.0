@@ -6,6 +6,8 @@ import { requireRole } from './auth.js';
 export const lessons = Router();
 const teacher = requireRole('teacher');
 const student = requireRole('student');
+// Дату сравнивает PostgreSQL: часовой пояс сервера может отличаться от Алматы.
+const isToday = "lesson_date = (now() AT TIME ZONE 'Asia/Almaty')::date";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function readId(value) {
@@ -18,7 +20,7 @@ function readId(value) {
 
 async function ownedLesson(req) {
   const { rows: [lesson] } = await db.query(
-    `SELECT l.*, c.teacher_id FROM lessons l JOIN courses c ON c.id = l.course_id
+    `SELECT l.*, c.teacher_id, l.${isToday} AS is_today FROM lessons l JOIN courses c ON c.id = l.course_id
      WHERE l.id = $1`, [readId(req.params.id)],
   );
   if (!lesson) throw httpError(404, 'Занятие не найдено.');
@@ -149,7 +151,8 @@ lessons.put('/lessons/:id/attendance/:studentId', teacher, async (req, res) => {
 });
 
 lessons.post('/lessons/:id/qr', teacher, async (req, res) => {
-  const { id } = await ownedLesson(req);
+  const { id, is_today: today } = await ownedLesson(req);
+  if (!today) throw httpError(409, 'QR можно открыть только в день занятия.');
   const { rows: [qr] } = await db.query(
     `UPDATE lessons SET
        qr_code = CASE WHEN qr_expires_at > now() THEN qr_code ELSE $2 END,
@@ -173,13 +176,15 @@ lessons.post('/check-ins/:code', student, async (req, res) => {
     await connection.query('BEGIN');
     // Блокировка связывает проверку QR и запись отметки в одну операцию.
     const { rows: [lesson] } = await connection.query(
-      `SELECT id, course_id, topic, qr_expires_at FROM lessons
+      `SELECT id, course_id, topic, qr_expires_at, ${isToday} AS is_today FROM lessons
        WHERE qr_code = $1 FOR UPDATE`, [req.params.code],
     );
     if (!lesson) throw httpError(404, 'Этот QR-код больше не действует.');
     if (new Date(lesson.qr_expires_at).getTime() <= Date.now()) {
       throw httpError(409, 'Время отметки истекло. Попроси преподавателя открыть новый QR.');
     }
+    // Занятие могли перенести на другой день, пока QR ещё действует.
+    if (!lesson.is_today) throw httpError(409, 'Отметиться можно только в день занятия.');
     const { rowCount: enrolled } = await connection.query(
       'SELECT 1 FROM enrollments WHERE course_id = $1 AND student_id = $2',
       [lesson.course_id, req.user.id],

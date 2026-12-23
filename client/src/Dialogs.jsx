@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Maximize, QrCode, RefreshCw, X } from 'lucide-react';
 import QRCode from 'qrcode';
 import { request } from './api.js';
-import { formatDate } from './dates.js';
+import { formatDate, today } from './dates.js';
 import { attendanceUrl } from './qrAddress.js';
 
 export function Dialog({ title, subtitle, wide, close, children }) {
@@ -140,6 +140,7 @@ export function AttendanceDialog({ api, lesson, showQr, close, changed }) {
   const seconds = Math.max(0, Math.ceil((new Date(qr.qr_expires_at).getTime() - now) / 1000));
   const active = Boolean(qr.qr_code && seconds > 0);
   const link = active ? attendanceUrl(qr.qr_code) : '';
+  const isToday = lesson.date === today();
   const count = roster?.filter(person => person.marked_at).length ?? lesson.marked;
 
   useEffect(() => {
@@ -216,8 +217,8 @@ export function AttendanceDialog({ api, lesson, showQr, close, changed }) {
               </div>
               <input className="qr-link" value={link} aria-label="Ссылка для отметки" readOnly onFocus={event => event.target.select()} />
             </>
-          ) : <div className="qr-placeholder"><QrCode size={30} /><p>Откройте код, чтобы студенты могли отметить посещение.</p></div>}
-          <button className={`button ${active ? 'secondary' : 'primary'}`} disabled={pending} onClick={() => run(toggleQr)}>{active ? 'Закрыть отметку' : 'Открыть QR на 5 минут'}</button>
+          ) : <div className="qr-placeholder"><QrCode size={30} /><p>{isToday ? 'Откройте код, чтобы студенты могли отметить посещение.' : 'QR можно открыть только в день занятия. Отметки в списке ниже можно поставить вручную.'}</p></div>}
+          <button className={`button ${active ? 'secondary' : 'primary'}`} disabled={pending || (!active && !isToday)} onClick={() => run(toggleQr)}>{active ? 'Закрыть отметку' : 'Открыть QR на 5 минут'}</button>
         </section>
       )}
       <section className="roster">
