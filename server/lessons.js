@@ -20,7 +20,10 @@ function readId(value) {
 
 async function ownedLesson(req) {
   const { rows: [lesson] } = await db.query(
-    `SELECT l.*, c.teacher_id, l.${isToday} AS is_today FROM lessons l JOIN courses c ON c.id = l.course_id
+    `SELECT l.*, c.teacher_id, l.${isToday} AS is_today,
+            to_char(l.lesson_date, 'YYYY-MM-DD') AS date,
+            to_char(l.starts_at, 'HH24:MI') AS start, to_char(l.ends_at, 'HH24:MI') AS end
+     FROM lessons l JOIN courses c ON c.id = l.course_id
      WHERE l.id = $1`, [readId(req.params.id)],
   );
   if (!lesson) throw httpError(404, 'Занятие не найдено.');
@@ -28,10 +31,10 @@ async function ownedLesson(req) {
   return lesson;
 }
 
-async function lessonFields(req) {
-  const { courseId, date, start, end } = req.body ?? {};
-  const topic = typeof req.body?.topic === 'string' ? req.body.topic.trim() : '';
-  const room = typeof req.body?.room === 'string' ? req.body.room.trim() : '';
+async function lessonFields(input, teacherId) {
+  const { courseId, date, start, end } = input;
+  const topic = typeof input.topic === 'string' ? input.topic.trim() : '';
+  const room = typeof input.room === 'string' ? input.room.trim() : '';
   const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
   const parsed = typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date) ? new Date(date) : null;
   if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date ||
@@ -40,7 +43,7 @@ async function lessonFields(req) {
     throw httpError(400, 'Проверьте тему, аудиторию, дату и время начала и окончания.');
   }
   const id = readId(courseId);
-  const { rowCount } = await db.query('SELECT id FROM courses WHERE id = $1 AND teacher_id = $2', [id, req.user.id]);
+  const { rowCount } = await db.query('SELECT id FROM courses WHERE id = $1 AND teacher_id = $2', [id, teacherId]);
   if (!rowCount) throw httpError(403, 'Выберите одну из Ваших дисциплин.');
   return [id, topic, date, start, end, room];
 }
@@ -91,7 +94,7 @@ lessons.get('/lessons', async (req, res) => {
 });
 
 lessons.post('/lessons', teacher, async (req, res) => {
-  const fields = await lessonFields(req);
+  const fields = await lessonFields(req.body ?? {}, req.user.id);
   const { rows: [lesson] } = await db.query(
     `INSERT INTO lessons (course_id, topic, lesson_date, starts_at, ends_at, room)
      VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`, fields,
@@ -101,7 +104,14 @@ lessons.post('/lessons', teacher, async (req, res) => {
 
 lessons.patch('/lessons/:id', teacher, async (req, res) => {
   const lesson = await ownedLesson(req);
-  const fields = await lessonFields(req);
+  const { course_id: courseId, topic, date, start, end, room } = lesson;
+  const current = { courseId, topic, date, start, end, room };
+  const changes = req.body ?? {};
+  if (!Object.keys(current).some(key => key in changes)) {
+    throw httpError(400, 'Укажите хотя бы одно поле занятия.');
+  }
+  // Непереданные поля остаются прежними, а проверяется занятие целиком.
+  const fields = await lessonFields({ ...current, ...changes }, req.user.id);
   if (fields[0] !== lesson.course_id) {
     throw httpError(400, 'Дисциплину существующего занятия изменить нельзя.');
   }
