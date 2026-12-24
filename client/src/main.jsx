@@ -46,7 +46,6 @@ function LessonCard({ lesson, teacher, journal, open }) {
   return (
     <article className="lesson">
       <div className="lesson-time"><strong>{lesson.start}</strong><span>{lesson.end}</span></div>
-      <div className={`lesson-marker shade-${lesson.course_id % 3}`} />
       <div className="lesson-info">
         <div className="lesson-kicker">{lesson.title}{journal && <span> · {formatDate(lesson.date, { day: 'numeric', month: 'short' })}</span>}</div>
         <h3>{lesson.topic}</h3>
@@ -60,7 +59,7 @@ function LessonCard({ lesson, teacher, journal, open }) {
             ) : (
               <>
                 <button className="icon-button edit-button" aria-label={`Редактировать: ${lesson.topic}`} onClick={() => open('edit', lesson)}><Pencil size={16} /></button>
-                <button className="button qr-open lesson-button" onClick={() => open('qr', lesson)}><QrCode size={17} /> {qrOpen ? 'Открытый QR' : 'Показать QR'}</button>
+                <button className={`button secondary lesson-button${qrOpen ? ' qr-open' : ''}`} onClick={() => open('qr', lesson)}><QrCode size={17} /> {qrOpen ? 'Открытый QR' : 'Показать QR'}</button>
               </>
             )}
           </>
