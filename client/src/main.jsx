@@ -163,7 +163,7 @@ function Dashboard({ account, logout }) {
                 <div className="hero-copy">
                   <div className="hero-label">{formatDate(today(), { weekday: 'long', day: 'numeric', month: 'long' })}</div>
                   <h2>{user.name.split(/\s+/)[0]}, добро пожаловать!</h2>
-                  <p>{teacher ? 'Выбери занятие, чтобы открыть QR или проверить журнал.' : 'Проверь расписание и отметки о посещении.'}</p>
+                  <p>{teacher ? 'Выберите занятие, чтобы открыть QR или проверить журнал.' : 'Проверь расписание и отметки о посещении.'}</p>
                 </div>
                 <div className="hero-art" aria-hidden="true">{teacher ? <QrCode size={52} /> : <GraduationCap size={55} />}</div>
               </section>
@@ -186,7 +186,7 @@ function Dashboard({ account, logout }) {
             <aside className="dashboard-side">
               <div className="section-heading"><h2>Мои дисциплины</h2></div>
               <div className="courses-panel">
-                {lessons !== null && !courses.length && <p>{teacher ? 'Здесь появятся твои дисциплины.' : 'Здесь появятся дисциплины, когда ты присоединишься к курсу.'}</p>}
+                {lessons !== null && !courses.length && <p>{teacher ? 'Здесь появятся Ваши дисциплины.' : 'Здесь появятся дисциплины, когда ты присоединишься к курсу.'}</p>}
                 {courses.map(course => (
                   <div className="course" key={course.id}>
                     <span className="course-icon"><BookOpen size={17} /></span>
@@ -199,7 +199,7 @@ function Dashboard({ account, logout }) {
                 <div className="hint">
                   <span className="stat-icon">{teacher ? <QrCode size={20} /> : <Clock3 size={20} />}</span>
                   <h3>{teacher ? 'Отметка без PDF' : 'Отметка на занятии'}</h3>
-                  <p>{teacher ? 'Открой QR нужного занятия и покажи его группе прямо в браузере.' : 'Когда преподаватель откроет QR, отсканируй его камерой телефона.'}</p>
+                  <p>{teacher ? 'Откройте QR нужного занятия и покажите его группе прямо в браузере.' : 'Когда преподаватель откроет QR, отсканируй его камерой телефона.'}</p>
                 </div>
               )}
             </aside>

@@ -17,7 +17,7 @@ function credentials(body) {
   const password = body?.password;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
       typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
-    throw httpError(400, 'Укажи email и пароль длиной от 8 символов (до 72 байт).');
+    throw httpError(400, 'Укажите email и пароль длиной от 8 символов (до 72 байт).');
   }
   return { email, password };
 }
@@ -46,11 +46,11 @@ auth.post('/login', async (req, res) => {
 
 export function identify(req, res, next) {
   const token = req.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1];
-  if (!token) return next(httpError(401, 'Войди в аккаунт, чтобы продолжить.'));
+  if (!token) return next(httpError(401, 'Войдите в аккаунт, чтобы продолжить.'));
   try {
     req.user = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
   } catch {
-    return next(httpError(401, 'Срок входа истёк. Войди снова.'));
+    return next(httpError(401, 'Срок входа истёк. Войдите снова.'));
   }
   next();
 }

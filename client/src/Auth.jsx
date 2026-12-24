@@ -45,7 +45,7 @@ export default function Auth({ onLogin, forCheckIn }) {
             <label>Email<input name="email" type="email" autoComplete="email" placeholder="name@example.com" required /></label>
             <label>Пароль<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength="8" placeholder="От 8 символов" required /></label>
             {error && <p className="error" role="alert">{error}</p>}
-            <button className="button primary" disabled={pending}>{pending ? 'Подожди…' : register ? 'Зарегистрироваться' : 'Войти'}</button>
+            <button className="button primary" disabled={pending}>{pending ? 'Подождите…' : register ? 'Зарегистрироваться' : 'Войти'}</button>
           </form>
           <button className="text-button auth-toggle" type="button" onClick={() => { setRegister(!register); setError(''); }}>
             {register ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт студента'}
@@ -63,7 +63,7 @@ export default function Auth({ onLogin, forCheckIn }) {
       </section>
       <aside className="auth-visual">
         <QrCode size={86} aria-hidden="true" />
-        <div><h2>Посещаемость по QR</h2><p>Открой QR на занятии и проверь отметки в журнале.</p></div>
+        <div><h2>Посещаемость по QR</h2><p>Откройте QR на занятии и проверьте отметки в журнале.</p></div>
       </aside>
     </main>
   );

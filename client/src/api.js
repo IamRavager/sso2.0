@@ -10,7 +10,7 @@ export async function request(path, { token, method = 'GET', body } = {}) {
   if (response.status === 204) return;
   const data = await response.json().catch(() => null);
   if (!response.ok || data === null) {
-    throw new Error(data?.error || 'Сервер недоступен. Попробуй ещё раз.');
+    throw new Error(data?.error || 'Сервер недоступен. Попробуйте ещё раз.');
   }
   return data;
 }

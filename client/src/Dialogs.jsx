@@ -196,7 +196,7 @@ export function AttendanceDialog({ api, lesson, showQr, close, changed }) {
       await navigator.clipboard.writeText(link);
       setCopied(true);
     } catch {
-      setError('Скопируй адрес из поля под QR.');
+      setError('Скопируйте адрес из поля под QR.');
     }
   }
 
@@ -215,7 +215,7 @@ export function AttendanceDialog({ api, lesson, showQr, close, changed }) {
               </div>
               <input className="qr-link" value={link} aria-label="Ссылка для отметки" readOnly onFocus={event => event.target.select()} />
             </>
-          ) : <div className="qr-placeholder"><QrCode size={30} /><p>Открой код, чтобы студенты могли отметить посещение.</p></div>}
+          ) : <div className="qr-placeholder"><QrCode size={30} /><p>Откройте код, чтобы студенты могли отметить посещение.</p></div>}
           <button className={`button ${active ? 'secondary' : 'primary'}`} disabled={pending} onClick={() => run(toggleQr)}>{active ? 'Закрыть отметку' : 'Открыть QR на 5 минут'}</button>
         </section>
       )}

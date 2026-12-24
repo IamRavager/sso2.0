@@ -35,11 +35,11 @@ async function lessonFields(req) {
   if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date ||
       typeof start !== 'string' || typeof end !== 'string' || !time.test(start) ||
       !time.test(end) || start >= end || !topic || topic.length > 120 || !room || room.length > 40) {
-    throw httpError(400, 'Проверь тему, аудиторию, дату и время начала и окончания.');
+    throw httpError(400, 'Проверьте тему, аудиторию, дату и время начала и окончания.');
   }
   const id = readId(courseId);
   const { rowCount } = await db.query('SELECT id FROM courses WHERE id = $1 AND teacher_id = $2', [id, req.user.id]);
-  if (!rowCount) throw httpError(403, 'Выбери одну из своих дисциплин.');
+  if (!rowCount) throw httpError(403, 'Выберите одну из Ваших дисциплин.');
   return [id, topic, date, start, end, room];
 }
 
@@ -131,7 +131,7 @@ lessons.get('/lessons/:id/attendance', teacher, async (req, res) => {
 lessons.put('/lessons/:id/attendance/:studentId', teacher, async (req, res) => {
   const lesson = await ownedLesson(req);
   const studentId = readId(req.params.studentId);
-  if (typeof req.body?.present !== 'boolean') throw httpError(400, 'Передай значение present.');
+  if (typeof req.body?.present !== 'boolean') throw httpError(400, 'Укажите значение present.');
   const { rowCount } = await db.query(
     'SELECT 1 FROM enrollments WHERE course_id = $1 AND student_id = $2',
     [lesson.course_id, studentId],
