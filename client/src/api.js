@@ -1,19 +1,16 @@
-import { today } from './dates.js';
-
-const course = { id: 1, title: 'Веб-разработка', group_name: 'SE-23-01', join_code: 'WEB2301' };
-const schedule = [{ id: 1, course_id: 1, title: course.title, group_name: course.group_name,
-  topic: 'REST API и маршрутизация', date: today(), start: '10:00', end: '11:20',
-  room: 'А-312', present: false, marked: 0 }];
-
-export async function request(path, { body } = {}) {
-  if (path === '/auth/login') {
-    const teacher = body.email === 'teacher@campus.test';
-    const user = teacher
-      ? { name: 'Айдана Каримова', role: 'teacher' }
-      : { name: 'Данияр Садыков', role: 'student' };
-    return { user, token: 'preview' };
+export async function request(path, { token, method = 'GET', body } = {}) {
+  const response = await fetch(`/api${path}`, {
+    method,
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  if (response.status === 204) return;
+  const data = await response.json().catch(() => null);
+  if (!response.ok || data === null) {
+    throw new Error(data?.error || 'Сервер недоступен. Попробуй ещё раз.');
   }
-  if (path === '/lessons' && !body) return schedule;
-  if (path === '/courses') return [course];
-  throw new Error('Эта операция будет доступна после подключения API.');
+  return data;
 }
