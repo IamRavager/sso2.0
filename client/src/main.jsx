@@ -5,7 +5,7 @@ import {
   Clock3, GraduationCap, LogOut, MapPin, Pencil, Plus, QrCode, Users,
 } from 'lucide-react';
 import Auth, { Brand } from './Auth.jsx';
-import { JoinForm, LessonForm } from './Dialogs.jsx';
+import { AttendanceDialog, CheckIn, JoinForm, LessonForm } from './Dialogs.jsx';
 import { request } from './api.js';
 import { ended, formatDate, shiftDate, today, weekOf } from './dates.js';
 import './style.css';
@@ -42,6 +42,7 @@ function WeekPicker({ date, select }) {
 }
 
 function LessonCard({ lesson, teacher, journal, open }) {
+  const qrOpen = lesson.qr_code && new Date(lesson.qr_expires_at).getTime() > Date.now();
   return (
     <article className="lesson">
       <div className="lesson-time"><strong>{lesson.start}</strong><span>{lesson.end}</span></div>
@@ -54,9 +55,12 @@ function LessonCard({ lesson, teacher, journal, open }) {
       <div className="lesson-actions">
         {teacher ? (
           <>
-            {!journal && (
+            {journal ? (
+              <button className="button secondary lesson-button" onClick={() => open('journal', lesson)}><ClipboardList size={16} /> Журнал</button>
+            ) : (
               <>
                 <button className="icon-button edit-button" aria-label={`Редактировать: ${lesson.topic}`} onClick={() => open('edit', lesson)}><Pencil size={16} /></button>
+                <button className="button qr-open lesson-button" onClick={() => open('qr', lesson)}><QrCode size={17} /> {qrOpen ? 'Открытый QR' : 'Показать QR'}</button>
               </>
             )}
           </>
@@ -145,7 +149,7 @@ function Dashboard({ account, logout }) {
         </header>
         <main className="content">
           <div className="page-heading">
-            <div><h1>{pageTitle}</h1><p>{journal ? 'Отметки о посещении занятий' : teacher ? 'Занятия и группы' : 'Занятия и аудитории твоих курсов'}</p></div>
+            <div><h1>{pageTitle}</h1><p>{journal ? 'Отметки о посещении занятий' : teacher ? 'Занятия, группы и отметка по QR' : 'Занятия и аудитории твоих курсов'}</p></div>
             <div className="page-actions">
               <button className={`button ${teacher ? 'primary' : 'secondary'}`} disabled={teacher && !courses.length} onClick={() => open(teacher ? 'edit' : 'join')}>
                 <Plus size={19} /> {teacher ? 'Новое занятие' : 'Присоединиться к курсу'}
@@ -159,7 +163,7 @@ function Dashboard({ account, logout }) {
                 <div className="hero-copy">
                   <div className="hero-label">{formatDate(today(), { weekday: 'long', day: 'numeric', month: 'long' })}</div>
                   <h2>{user.name.split(/\s+/)[0]}, добро пожаловать!</h2>
-                  <p>{teacher ? 'Выберите дату для просмотра расписания.' : 'Проверь расписание и отметки о посещении.'}</p>
+                  <p>{teacher ? 'Выбери занятие, чтобы открыть QR или проверить журнал.' : 'Проверь расписание и отметки о посещении.'}</p>
                 </div>
                 <div className="hero-art" aria-hidden="true">{teacher ? <QrCode size={52} /> : <GraduationCap size={55} />}</div>
               </section>
@@ -191,13 +195,20 @@ function Dashboard({ account, logout }) {
                   </div>
                 ))}
               </div>
-
+              {!journal && (
+                <div className="hint">
+                  <span className="stat-icon">{teacher ? <QrCode size={20} /> : <Clock3 size={20} />}</span>
+                  <h3>{teacher ? 'Отметка без PDF' : 'Отметка на занятии'}</h3>
+                  <p>{teacher ? 'Открой QR нужного занятия и покажи его группе прямо в браузере.' : 'Когда преподаватель откроет QR, отсканируй его камерой телефона.'}</p>
+                </div>
+              )}
             </aside>
           </div>
         </main>
       </div>
       {dialog?.type === 'edit' && <LessonForm api={api} lesson={dialog.lesson} date={date} courses={courses} close={close} onSaved={newDate => { setDate(newDate); setPage('schedule'); close(); load(); }} />}
       {dialog?.type === 'join' && <JoinForm api={api} close={close} onSaved={() => { close(); load(); }} />}
+      {(dialog?.type === 'qr' || dialog?.type === 'journal') && <AttendanceDialog api={api} lesson={dialog.lesson} showQr={dialog.type === 'qr'} close={close} changed={load} />}
     </div>
   );
 }
@@ -207,6 +218,7 @@ function App() {
     try { return JSON.parse(localStorage.getItem(storageKey)); }
     catch { return null; }
   });
+  const code = window.location.pathname.match(/^\/check-in\/([^/]+)\/?$/)?.[1];
   function login(newAccount) {
     localStorage.setItem(storageKey, JSON.stringify(newAccount));
     setAccount(newAccount);
@@ -216,7 +228,8 @@ function App() {
     setAccount(null);
   }
 
-  if (!account) return <Auth onLogin={login} />;
+  if (!account) return <Auth onLogin={login} forCheckIn={!!code} />;
+  if (code) return <CheckIn account={account} code={code} logout={logout} />;
   return <Dashboard account={account} logout={logout} />;
 }
 

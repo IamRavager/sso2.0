@@ -1,10 +1,12 @@
 import { Router } from 'express';
+import { randomUUID } from 'node:crypto';
 import { db, httpError } from './db.js';
 import { requireRole } from './auth.js';
 
 export const lessons = Router();
 const teacher = requireRole('teacher');
 const student = requireRole('student');
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function readId(value) {
   const id = Number(value);
@@ -113,4 +115,87 @@ lessons.delete('/lessons/:id', teacher, async (req, res) => {
   const { id } = await ownedLesson(req);
   await db.query('DELETE FROM lessons WHERE id = $1', [id]);
   res.status(204).end();
+});
+
+lessons.get('/lessons/:id/attendance', teacher, async (req, res) => {
+  const lesson = await ownedLesson(req);
+  const { rows } = await db.query(
+    `SELECT u.id, u.name, a.source, a.marked_at
+     FROM enrollments e JOIN users u ON u.id = e.student_id
+     LEFT JOIN attendance a ON a.student_id = u.id AND a.lesson_id = $1
+     WHERE e.course_id = $2 ORDER BY u.name`, [lesson.id, lesson.course_id],
+  );
+  res.json(rows);
+});
+
+lessons.put('/lessons/:id/attendance/:studentId', teacher, async (req, res) => {
+  const lesson = await ownedLesson(req);
+  const studentId = readId(req.params.studentId);
+  if (typeof req.body?.present !== 'boolean') throw httpError(400, 'Передай значение present.');
+  const { rowCount } = await db.query(
+    'SELECT 1 FROM enrollments WHERE course_id = $1 AND student_id = $2',
+    [lesson.course_id, studentId],
+  );
+  if (!rowCount) throw httpError(404, 'Студент не записан на этот курс.');
+  if (req.body.present) {
+    await db.query(
+      `INSERT INTO attendance (lesson_id, student_id, source) VALUES ($1, $2, 'manual')
+       ON CONFLICT DO NOTHING`, [lesson.id, studentId],
+    );
+  } else {
+    await db.query('DELETE FROM attendance WHERE lesson_id = $1 AND student_id = $2', [lesson.id, studentId]);
+  }
+  res.status(204).end();
+});
+
+lessons.post('/lessons/:id/qr', teacher, async (req, res) => {
+  const { id } = await ownedLesson(req);
+  const { rows: [qr] } = await db.query(
+    `UPDATE lessons SET
+       qr_code = CASE WHEN qr_expires_at > now() THEN qr_code ELSE $2 END,
+       qr_expires_at = CASE WHEN qr_expires_at > now() THEN qr_expires_at ELSE now() + interval '5 minutes' END
+     WHERE id = $1 RETURNING qr_code, qr_expires_at`, [id, randomUUID()],
+  );
+  if (!qr) throw httpError(404, 'Занятие не найдено.');
+  res.json(qr);
+});
+
+lessons.delete('/lessons/:id/qr', teacher, async (req, res) => {
+  const { id } = await ownedLesson(req);
+  await db.query('UPDATE lessons SET qr_expires_at = now() WHERE id = $1 AND qr_code IS NOT NULL', [id]);
+  res.status(204).end();
+});
+
+lessons.post('/check-ins/:code', student, async (req, res) => {
+  if (!uuid.test(req.params.code)) throw httpError(404, 'QR-код не найден.');
+  const connection = await db.connect();
+  try {
+    await connection.query('BEGIN');
+    // Блокировка связывает проверку QR и запись отметки в одну операцию.
+    const { rows: [lesson] } = await connection.query(
+      `SELECT id, course_id, topic, qr_expires_at FROM lessons
+       WHERE qr_code = $1 FOR UPDATE`, [req.params.code],
+    );
+    if (!lesson) throw httpError(404, 'Этот QR-код больше не действует.');
+    if (new Date(lesson.qr_expires_at).getTime() <= Date.now()) {
+      throw httpError(409, 'Время отметки истекло. Попроси преподавателя открыть новый QR.');
+    }
+    const { rowCount: enrolled } = await connection.query(
+      'SELECT 1 FROM enrollments WHERE course_id = $1 AND student_id = $2',
+      [lesson.course_id, req.user.id],
+    );
+    if (!enrolled) throw httpError(403, 'Ты не записан на это занятие.');
+    const { rowCount: inserted } = await connection.query(
+      `INSERT INTO attendance (lesson_id, student_id, source) VALUES ($1, $2, 'qr')
+       ON CONFLICT DO NOTHING`, [lesson.id, req.user.id],
+    );
+    if (!inserted) throw httpError(409, 'Ты уже отмечен на этом занятии.');
+    await connection.query('COMMIT');
+    res.status(201).json({ topic: lesson.topic });
+  } catch (error) {
+    await connection.query('ROLLBACK');
+    throw error;
+  } finally {
+    connection.release();
+  }
 });

@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Maximize, QrCode, RefreshCw, X } from 'lucide-react';
+import QRCode from 'qrcode';
+import { request } from './api.js';
+import { formatDate } from './dates.js';
 
 export function Dialog({ title, subtitle, wide, close, children }) {
   const dialog = useRef(null);
@@ -119,5 +122,169 @@ export function JoinForm({ api, close, onSaved }) {
         <div className="dialog-actions"><button className="button primary" disabled={pending}>Присоединиться</button></div>
       </form>
     </Dialog>
+  );
+}
+
+export function AttendanceDialog({ api, lesson, showQr, close, changed }) {
+  const path = `/lessons/${lesson.id}`;
+  const [roster, setRoster] = useState(null);
+  const [qr, setQr] = useState({ qr_code: lesson.qr_code, qr_expires_at: lesson.qr_expires_at });
+  const [image, setImage] = useState('');
+  const [now, setNow] = useState(Date.now);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [project, setProject] = useState(false);
+
+  const seconds = Math.max(0, Math.ceil((new Date(qr.qr_expires_at).getTime() - now) / 1000));
+  const active = Boolean(qr.qr_code && seconds > 0);
+  const link = active ? new URL(`/check-in/${qr.qr_code}`, window.location.origin).href : '';
+  const count = roster?.filter(person => person.marked_at).length ?? lesson.marked;
+
+  useEffect(() => {
+    let mounted = true;
+    api(`${path}/attendance`).then(rows => { if (mounted) setRoster(rows); })
+      .catch(error => { if (mounted) setError(error.message); });
+    return () => { mounted = false; };
+  }, [api, path]);
+
+  useEffect(() => {
+    if (!active) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [active]);
+
+  useEffect(() => {
+    let mounted = true;
+    setImage('');
+    setCopied(false);
+    if (link) {
+      QRCode.toDataURL(link, { width: 768, margin: 3 })
+        .then(value => { if (mounted) setImage(value); })
+        .catch(() => { if (mounted) setError('Не удалось показать QR. Можно открыть ссылку ниже.'); });
+    }
+    return () => { mounted = false; };
+  }, [link]);
+
+  async function run(action) {
+    setError('');
+    setPending(true);
+    try {
+      await action();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function toggleQr() {
+    if (active) {
+      await api(`${path}/qr`, { method: 'DELETE' });
+      setQr({});
+      setProject(false);
+    } else {
+      const result = await api(`${path}/qr`, { method: 'POST' });
+      setNow(Date.now());
+      setQr(result);
+    }
+    changed();
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      setError('Скопируй адрес из поля под QR.');
+    }
+  }
+
+  return (
+    <Dialog title={showQr ? 'Отметка по QR' : 'Журнал посещаемости'} subtitle={lesson.topic} close={close} wide>
+      {error && <p className="error" role="alert">{error}</p>}
+      {showQr && (
+        <section className="qr-panel">
+          {active ? (
+            <>
+              {image ? <img src={image} alt="QR-код для отметки на занятии" /> : <p>Подготовка QR…</p>}
+              <p className="qr-timer">Код действует {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</p>
+              <div className="qr-actions">
+                <button className="button secondary" onClick={() => setProject(true)} disabled={!image}><Maximize size={16} /> Крупный QR</button>
+                {navigator.clipboard && <button className="button secondary" onClick={copyLink}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Скопировано' : 'Копировать'}</button>}
+              </div>
+              <input className="qr-link" value={link} aria-label="Ссылка для отметки" readOnly onFocus={event => event.target.select()} />
+            </>
+          ) : <div className="qr-placeholder"><QrCode size={30} /><p>Открой код, чтобы студенты могли отметить посещение.</p></div>}
+          <button className={`button ${active ? 'secondary' : 'primary'}`} disabled={pending} onClick={() => run(toggleQr)}>{active ? 'Закрыть отметку' : 'Открыть QR на 5 минут'}</button>
+        </section>
+      )}
+      <section className="roster">
+        <div className="roster-heading">
+          <div><h3>Список студентов</h3><p>Отмечены {count} из {roster?.length ?? lesson.total}</p></div>
+          <button className="icon-button" aria-label="Обновить журнал" disabled={pending} onClick={() => run(async () => {
+            setRoster(await api(`${path}/attendance`));
+            changed();
+          })}><RefreshCw size={18} /></button>
+        </div>
+        {roster === null && !error && <p>Загрузка журнала…</p>}
+        {roster?.length === 0 && <p>На курс пока никто не записан.</p>}
+        {roster?.map(person => (
+          <label key={person.id} className="person-row">
+            <span>{person.name}<small>{person.source === 'qr' ? 'По QR' : person.source === 'manual' ? 'Вручную' : 'Без отметки'}</small></span>
+            <input type="checkbox" checked={!!person.marked_at} disabled={pending} onChange={event => {
+              const present = event.target.checked;
+              run(async () => {
+                await api(`${path}/attendance/${person.id}`, { method: 'PUT', body: { present } });
+                setRoster(await api(`${path}/attendance`));
+                changed();
+              });
+            }} aria-label={`Посещение: ${person.name}`} />
+          </label>
+        ))}
+      </section>
+      {project && active && (
+        <Dialog title={lesson.title} subtitle={formatDate(lesson.date, { day: 'numeric', month: 'long' })} close={() => setProject(false)} wide>
+          <img className="project-qr" src={image} alt="QR-код для отметки на занятии" />
+          <p className="project-caption">Открой камеру телефона и наведи её на код.</p>
+        </Dialog>
+      )}
+    </Dialog>
+  );
+}
+
+export function CheckIn({ account, code, logout }) {
+  const [message, setMessage] = useState('');
+  const [topic, setTopic] = useState('');
+  const [pending, setPending] = useState(false);
+
+  async function mark() {
+    setPending(true);
+    setMessage('');
+    try {
+      const result = await request(`/check-ins/${encodeURIComponent(code)}`, { token: account.token, method: 'POST' });
+      setTopic(result.topic);
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <main className="checkin-layout">
+      <section className="checkin-card">
+        <span className="stat-icon">{topic ? <Check size={26} /> : <QrCode size={26} />}</span>
+        <h1>{topic ? 'Посещение отмечено' : 'Отметиться на занятии'}</h1>
+        <p>{topic || account.user.name}</p>
+        {message && <p role="alert" className="error">{message}</p>}
+        {account.user.role === 'teacher' ? (
+          <button className="button primary" onClick={logout}>Войти как студент</button>
+        ) : (
+          !topic && <button className="button primary" disabled={pending} onClick={mark}>{pending ? 'Подтверждение…' : 'Подтвердить посещение'}</button>
+        )}
+        <a className="text-button" href="/">В личный кабинет</a>
+      </section>
+    </main>
   );
 }

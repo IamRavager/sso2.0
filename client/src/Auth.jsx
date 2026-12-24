@@ -63,7 +63,7 @@ export default function Auth({ onLogin, forCheckIn }) {
       </section>
       <aside className="auth-visual">
         <QrCode size={86} aria-hidden="true" />
-        <div><h2>Расписание занятий</h2><p>Выбери занятие в расписании.</p></div>
+        <div><h2>Посещаемость по QR</h2><p>Открой QR на занятии и проверь отметки в журнале.</p></div>
       </aside>
     </main>
   );
