@@ -3,6 +3,7 @@ import { Check, Copy, Maximize, QrCode, RefreshCw, X } from 'lucide-react';
 import QRCode from 'qrcode';
 import { request } from './api.js';
 import { formatDate } from './dates.js';
+import { attendanceUrl } from './qrAddress.js';
 
 export function Dialog({ title, subtitle, wide, close, children }) {
   const dialog = useRef(null);
@@ -138,7 +139,7 @@ export function AttendanceDialog({ api, lesson, showQr, close, changed }) {
 
   const seconds = Math.max(0, Math.ceil((new Date(qr.qr_expires_at).getTime() - now) / 1000));
   const active = Boolean(qr.qr_code && seconds > 0);
-  const link = active ? new URL(`/check-in/${qr.qr_code}`, window.location.origin).href : '';
+  const link = active ? attendanceUrl(qr.qr_code) : '';
   const count = roster?.filter(person => person.marked_at).length ?? lesson.marked;
 
   useEffect(() => {
@@ -159,7 +160,7 @@ export function AttendanceDialog({ api, lesson, showQr, close, changed }) {
     setImage('');
     setCopied(false);
     if (link) {
-      QRCode.toDataURL(link, { width: 768, margin: 3 })
+      QRCode.toDataURL(link, { width: 768, margin: 4 })
         .then(value => { if (mounted) setImage(value); })
         .catch(() => { if (mounted) setError('Не удалось показать QR. Можно открыть ссылку ниже.'); });
     }

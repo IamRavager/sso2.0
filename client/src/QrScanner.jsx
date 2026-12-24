@@ -2,16 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus } from 'lucide-react';
 import jsQR from 'jsqr';
 import { Dialog } from './Dialogs.jsx';
-const checkInPath = /^\/check-in\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\/?$/i;
-
-function attendancePath(text, origin) {
-  try {
-    const url = new URL(text);
-    return url.origin === origin && checkInPath.test(url.pathname) ? url.pathname : null;
-  } catch {
-    return null;
-  }
-}
+import { attendancePath } from './qrAddress.js';
 
 function readQr(context, source, width, height, maxSize) {
   const scale = Math.min(1, maxSize / Math.max(width, height));
@@ -95,7 +86,8 @@ export default function QrScanner({ close }) {
       image.src = source;
       await image.decode();
       const context = document.createElement('canvas').getContext('2d');
-      const text = readQr(context, image, image.naturalWidth, image.naturalHeight, 1600);
+      const text = readQr(context, image, image.naturalWidth, image.naturalHeight, 1200)
+        ?? readQr(context, image, image.naturalWidth, image.naturalHeight, 2400);
       const path = text && attendancePath(text, window.location.origin);
       if (!input.isConnected) return;
       if (path) window.location.assign(path);
