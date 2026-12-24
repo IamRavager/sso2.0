@@ -266,7 +266,8 @@ export function CheckIn({ account, code, logout }) {
       const result = await request(`/check-ins/${encodeURIComponent(code)}`, { token: account.token, method: 'POST' });
       setTopic(result.topic);
     } catch (error) {
-      setMessage(error.message);
+      if (error.status === 401) logout();
+      else setMessage(error.message);
     } finally {
       setPending(false);
     }

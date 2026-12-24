@@ -105,7 +105,14 @@ function Dashboard({ account, logout }) {
   const [courses, setCourses] = useState([]);
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null);
-  const api = useCallback((path, options) => request(path, { ...options, token }), [token]);
+  const api = useCallback(async (path, options) => {
+    try {
+      return await request(path, { ...options, token });
+    } catch (error) {
+      if (error.status === 401) logout();
+      throw error;
+    }
+  }, [token, logout]);
 
   const load = useCallback(async () => {
     setError('');
