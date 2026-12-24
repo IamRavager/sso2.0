@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { CalendarCheck, QrCode, GraduationCap, School } from 'lucide-react';
+import { GraduationCap, School } from 'lucide-react';
 import { request } from './api.js';
 
 export function Brand() {
   return (
     <div className="brand">
-      <span className="brand-icon"><CalendarCheck size={23} /></span>
-      <span>Кампус<small>Учебный журнал</small></span>
+      <span className="brand-icon" aria-hidden="true" />
+      <span>SSO 2.0<small>Учебный журнал</small></span>
     </div>
   );
 }
@@ -38,7 +38,7 @@ export default function Auth({ onLogin, forCheckIn }) {
       <section className="auth-panel">
         <Brand />
         <div className="auth-content">
-          <h1>{register ? 'Создать аккаунт' : 'Вход в Кампус'}</h1>
+          <h1>{register ? 'Создать аккаунт' : 'Вход в SSO 2.0'}</h1>
           <p>{forCheckIn ? 'Войди как студент, чтобы отметить посещение.' : 'Расписание занятий и посещаемость в одном месте.'}</p>
           <form className="form-stack" onSubmit={handleSubmit}>
             {register && <label>Имя<input name="name" autoComplete="name" minLength="2" maxLength="80" required /></label>}
@@ -62,7 +62,7 @@ export default function Auth({ onLogin, forCheckIn }) {
         </div>
       </section>
       <aside className="auth-visual">
-        <QrCode size={86} aria-hidden="true" />
+        <img className="auth-logo" src="/satbayev-mark.png" alt="Satbayev University" width="640" height="640" />
         <div><h2>Посещаемость по QR</h2><p>Откройте QR на занятии и проверьте отметки в журнале.</p></div>
       </aside>
     </main>

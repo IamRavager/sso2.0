@@ -3,18 +3,18 @@
   color: var(--ink);
   background: var(--canvas);
   font-synthesis: none;
-  --canvas: #f5f7f3;
+  --canvas: #f4f7fb;
   --white: #fff;
-  --ink: #202d27;
-  --muted: #596860;
-  --line: #e1e7e0;
-  --accent: #204d3c;
-  --accent-hover: #153e2e;
-  --navy: #183a2d;
-  --tint: #e5f0e6;
-  --soft: #f6f8f5;
+  --ink: #192431;
+  --muted: #516174;
+  --line: #dce4ed;
+  --accent: #005ca9;
+  --accent-hover: #004b8b;
+  --navy: #102d50;
+  --tint: #e9f2fb;
+  --soft: #f5f8fc;
   --radius: 12px;
-  --display-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --display-font: Georgia, "Times New Roman", serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -49,8 +49,8 @@ svg { flex: none; vertical-align: middle; }
 .primary:hover:enabled { background: var(--accent-hover); }
 .secondary { border-color: var(--line); }
 .secondary:hover:enabled { background: var(--soft); }
-.qr-open { background: var(--tint); border-color: #dceade; color: var(--accent); }
-.qr-open:hover:enabled { background: #dceee0; }
+.qr-open { background: var(--tint); border-color: #ccdfef; color: var(--accent); }
+.qr-open:hover:enabled { background: #dcecf9; }
 .danger { background: #9e3431; color: white; }
 .danger:hover:enabled { background: #892b28; }
 
@@ -101,11 +101,7 @@ svg { flex: none; vertical-align: middle; }
 .brand-icon {
   flex: 0 0 34px;
   height: 46px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--accent);
-  color: var(--white);
+  background: #fff url("/satbayev-mark.png") center -31px / 138px auto no-repeat;
 }
 .brand small, .profile small, .course small, .person-row small {
   display: block;
@@ -191,8 +187,8 @@ svg { flex: none; vertical-align: middle; }
 }
 .hero-copy { position: relative; z-index: 1; max-width: 76%; }
 .hero h2 { margin: 8px 0 7px; font: 700 clamp(1.45rem, 3vw, 2.25rem)/1.15 var(--display-font); }
-.hero p { color: #d6e5d7; line-height: 1.55; }
-.hero-label { font-size: .88rem; font-weight: 600; color: #e0ebdf; }
+.hero p { color: #d5e5f6; line-height: 1.55; }
+.hero-label { font-size: .88rem; font-weight: 600; color: #bdd8f1; }
 .hero-art {
   position: absolute;
   inset: 17px 7% auto auto;
@@ -200,10 +196,10 @@ svg { flex: none; vertical-align: middle; }
   height: 132px;
   display: grid;
   place-items: center;
-  border: 1px solid #d6efb952;
+  border: 1px solid #85b6e26b;
   border-radius: 4px 4px 58px 58px;
-  background: #c4e5ad26;
-  color: #d7e8b9;
+  background: #26669f38;
+  color: #a4ccf0;
 }
 
 .stats {
@@ -250,12 +246,12 @@ svg { flex: none; vertical-align: middle; }
   background: var(--soft);
   color: var(--ink);
 }
-.day:hover { border-color: #bfd8c1; }
+.day:hover { border-color: #bed5e9; }
 .day > span { color: var(--muted); font-size: .79rem; text-transform: capitalize; }
 .day > strong { font-size: 1.06rem; }
 .day > i { width: 5px; height: 5px; border-radius: 50%; }
 .day > .today-dot { background: var(--accent); }
-.day-selected { border-color: #bfd8c1; background: var(--tint); color: var(--accent); }
+.day-selected { border-color: #bed5e9; background: var(--tint); color: var(--accent); }
 .day-selected > span { color: var(--accent); }
 .date-heading { margin: 16px 0 8px; font-size: .95rem; }
 .lesson-list {
@@ -336,7 +332,7 @@ svg { flex: none; vertical-align: middle; }
 }
 .auth-logo { display: block; width: min(100%, 280px); height: auto; border-radius: 6px 6px 28px 28px; }
 .auth-visual h2 { font: 700 clamp(1.5rem, 3vw, 2.5rem)/1.15 var(--display-font); }
-.auth-visual p { margin-top: 7px; color: #d6e5d7; }
+.auth-visual p { margin-top: 7px; color: #d5e5f6; }
 
 .form-stack { display: grid; gap: 13px; }
 .form-stack label { display: grid; gap: 6px; font-size: .94rem; font-weight: 620; }
@@ -366,7 +362,7 @@ dialog {
   border-radius: 17px;
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 20px 80px #183a2d40;
+  box-shadow: 0 20px 80px #102d5040;
 }
 dialog::backdrop { background: #10243d75; }
 .wide-dialog { width: min(590px, calc(100% - 24px)); }
