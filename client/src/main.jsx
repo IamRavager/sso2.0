@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import Auth, { Brand } from './Auth.jsx';
 import { AttendanceDialog, CheckIn, JoinForm, LessonForm } from './Dialogs.jsx';
+import QrScanner from './QrScanner.jsx';
 import { request } from './api.js';
 import { ended, formatDate, shiftDate, today, weekOf } from './dates.js';
 import './style.css';
@@ -150,6 +151,7 @@ function Dashboard({ account, logout }) {
           <div className="page-heading">
             <div><h1>{pageTitle}</h1><p>{journal ? 'Отметки о посещении занятий' : teacher ? 'Занятия, группы и отметка по QR' : 'Занятия и аудитории твоих курсов'}</p></div>
             <div className="page-actions">
+              {!teacher && <button className="button primary" onClick={() => open('scan')}><QrCode size={19} /> Отсканировать QR</button>}
               <button className={`button ${teacher ? 'primary' : 'secondary'}`} disabled={teacher && !courses.length} onClick={() => open(teacher ? 'edit' : 'join')}>
                 <Plus size={19} /> {teacher ? 'Новое занятие' : 'Присоединиться к курсу'}
               </button>
@@ -198,7 +200,7 @@ function Dashboard({ account, logout }) {
                 <div className="hint">
                   <span className="stat-icon">{teacher ? <QrCode size={20} /> : <Clock3 size={20} />}</span>
                   <h3>{teacher ? 'Отметка без PDF' : 'Отметка на занятии'}</h3>
-                  <p>{teacher ? 'Откройте QR нужного занятия и покажите его группе прямо в браузере.' : 'Когда преподаватель откроет QR, отсканируй его камерой телефона.'}</p>
+                  <p>{teacher ? 'Откройте QR нужного занятия и покажите его группе прямо в браузере.' : 'Когда преподаватель покажет QR, нажми «Отсканировать QR».'}</p>
                 </div>
               )}
             </aside>
@@ -207,6 +209,7 @@ function Dashboard({ account, logout }) {
       </div>
       {dialog?.type === 'edit' && <LessonForm api={api} lesson={dialog.lesson} date={date} courses={courses} close={close} onSaved={newDate => { setDate(newDate); setPage('schedule'); close(); load(); }} />}
       {dialog?.type === 'join' && <JoinForm api={api} close={close} onSaved={() => { close(); load(); }} />}
+      {dialog?.type === 'scan' && <QrScanner close={close} />}
       {(dialog?.type === 'qr' || dialog?.type === 'journal') && <AttendanceDialog api={api} lesson={dialog.lesson} showQr={dialog.type === 'qr'} close={close} changed={load} />}
     </div>
   );

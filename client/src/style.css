@@ -167,7 +167,7 @@ svg { flex: none; vertical-align: middle; }
   gap: 12px;
 }
 .page-heading { margin-bottom: 23px; }
-.page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.page-actions, .scan-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .page-actions { justify-content: flex-end; }
 .page-heading h1 { font: 700 clamp(1.9rem, 3vw, 2.6rem)/1.1 var(--display-font); color: var(--navy); }
 .page-heading p { margin-top: 8px; color: var(--muted); line-height: 1.4; }
@@ -386,6 +386,9 @@ dialog::backdrop { background: #10243d75; }
 .qr-panel img, .project-qr { display: block; width: min(100%, 210px); height: auto; border-radius: 10px; }
 .project-qr { width: min(100%, 60vh, 440px); margin-inline: auto; }
 .project-caption { margin: 8px 0; color: var(--muted); text-align: center; }
+.qr-scanner > p:not(.error), .scan-preview > p { color: var(--muted); line-height: 1.5; }
+.scan-preview video { display: block; width: 100%; max-height: 42vh; background: var(--navy); border-radius: 10px; }
+.scan-preview > p { margin-top: 6px; }
 .qr-timer { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 700; }
 .qr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .qr-link { font-size: .82rem; }
