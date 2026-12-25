@@ -1,0 +1,26 @@
+# Описание деплоя для Render: база PostgreSQL и сервис, который отдаёт сайт и API.
+databases:
+  - name: sso2-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: sso2
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/index.js
+    envVars:
+      # Адрес базы и секрет Render подставляет сам, в репозитории их нет.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sso2-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_VERSION
+        value: 22.21.1
