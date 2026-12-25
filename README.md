@@ -92,7 +92,7 @@ npm run dev
 
 ### Деплой
 
-Сайт, API и PostgreSQL размещены на Render. Настройки описаны в `render.yaml`: Render собирает React, запускает Express и сам подставляет `DATABASE_URL` и `JWT_SECRET`. Таблицы и демонстрационные данные загружаются из `db/schema.sql` и `db/seed.sql` командой `psql` с внешним адресом базы.
+Сайт, API и PostgreSQL размещены на Render. Настройки описаны в `render.yaml`: Render собирает React, запускает Express и сам подставляет `DATABASE_URL` и `JWT_SECRET`. Перед запуском сервера `db/setup.js` проверяет базу: если она пустая, загружает `db/schema.sql` и `db/seed.sql`, а существующие данные не трогает.
 
 ### Сценарий защиты
 
