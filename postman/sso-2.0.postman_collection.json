@@ -237,7 +237,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Данияр Садыков\",\n  \"email\": \"student@campus.test\",\n  \"password\": \"CampusDemo2026!\"\n}",
+              "raw": "{\n  \"name\": \"Амир Студент\",\n  \"email\": \"student@campus.test\",\n  \"password\": \"CampusDemo2026!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

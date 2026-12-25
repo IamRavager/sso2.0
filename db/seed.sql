@@ -3,8 +3,8 @@ SET LOCAL TIME ZONE 'Asia/Almaty';
 
 -- Демо-аккаунты используют пароль CampusDemo2026!
 INSERT INTO users (name, email, password_hash, role) VALUES
-  ('Айдана Каримова', 'teacher@campus.test', '$2b$10$9n7/Qa5aKZjPvkshSvqw3OJ9Vy0DP1lJOe6AV.TkwHhiZwJattpnW', 'teacher'),
-  ('Данияр Садыков', 'student@campus.test', '$2b$10$9n7/Qa5aKZjPvkshSvqw3OJ9Vy0DP1lJOe6AV.TkwHhiZwJattpnW', 'student'),
+  ('Асем Преподаватель', 'teacher@campus.test', '$2b$10$9n7/Qa5aKZjPvkshSvqw3OJ9Vy0DP1lJOe6AV.TkwHhiZwJattpnW', 'teacher'),
+  ('Амир Студент', 'student@campus.test', '$2b$10$9n7/Qa5aKZjPvkshSvqw3OJ9Vy0DP1lJOe6AV.TkwHhiZwJattpnW', 'student'),
   ('Амина Жумабекова', 'amina@campus.test', '$2b$10$9n7/Qa5aKZjPvkshSvqw3OJ9Vy0DP1lJOe6AV.TkwHhiZwJattpnW', 'student'),
   ('Ерлан Омаров', 'erlan@campus.test', '$2b$10$9n7/Qa5aKZjPvkshSvqw3OJ9Vy0DP1lJOe6AV.TkwHhiZwJattpnW', 'student');
 
