@@ -4,7 +4,7 @@ export function apiNotFound(req, res, next) {
   next(httpError(404, 'Маршрут API не найден.'));
 }
 
-// Express распознаёт обработчик ошибок по четырём параметрам.
+// Express распознаёт обработчик ошибок по четырём параметрам
 export function handleError(error, req, res, next) {
   if (res.headersSent) return next(error);
   if (error.code === '23505') {
